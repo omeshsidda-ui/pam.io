@@ -12,24 +12,24 @@
   <a href="#contributing">Contribute</a>
 </p>
 
-[![A round of pam.io showing two snakes, glowing orbs, a minimap, and the leaderboard](docs/arena.webp)](https://pam-io.vercel.app)
+[![A round of pam.io showing snakes, glowing orbs, a minimap, and the leaderboard](docs/arena.webp)](https://pam-io.vercel.app)
 
 ## Controls
 
 | Action | Desktop | Mobile (landscape) |
 | --- | --- | --- |
-| Steer | Move the mouse or use **WASD** or the **arrow keys** | Drag the on-screen joystick |
+| Steer | Move the mouse or use **WASD** or the **arrow keys** | Use **Joystick**, **Arrow**, or **Follow** touch steering |
 | Boost | Hold **left mouse**, **Space**, or **Shift** | Hold the boost button |
 
-On mobile, you can swap control sides in Settings.
+In Settings, you can switch mobile steering between **Joystick**, **Arrow**, and **Follow**, swap **Right handed** and **Left handed** control sides, and choose **System**, **Light**, or **Dark** appearance themes.
 
 ## In the arena
 
 - **Five bot personalities.** Hunters cut across your path, trappers circle, and scavengers rush for dropped orbs.
 - **King Cobra.** Reach first place or score 1,500 to trigger the boss hunt. Find the bolt circle and hold it to fire.
-- **Twelve skins.** Unlock skins through score and kill milestones. Your browser remembers your selection.
+- **Sixteen skins.** Four **Basic** skins are unlocked from the start, with 12 more across **Animals**, **Playful**, and **Rare** unlockable through score (300 per tier) or total kill (3 per tier) milestones. Your browser remembers your selection.
 
-![The twelve unlockable snake skins, from Viper and Bubblegum to Frost and Prism](docs/skin-lineup.webp)
+![The sixteen snake skins across Basic, Animals, Playful, and Rare categories, from Emerald through Monarch](docs/skin-lineup.webp)
 
 ## Run locally
 
