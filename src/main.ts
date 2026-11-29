@@ -3,8 +3,9 @@ import { World } from "./engine/world";
 import { STEP, CHARGE_SECONDS, BASIC_SKIN_COUNT, skins } from "./config";
 import { draw } from "./render/renderer";
 import { profile, save, progress } from "./storage";
-import { sound } from "./audio/sfx";
-import { el, screen, animateMenu } from "./ui";
+import { sound, resumeAudio } from "./audio/sfx";
+import { buildChallengeUrl, formatChallengeBanner } from "./challenge";
+import { el, screen, animateMenu, activeChallenge } from "./ui";
 const input = el("nickname") as HTMLInputElement;
 input.value = profile.name;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -111,6 +112,47 @@ function start() {
   sound("play");
   hud();
 }
+function showToast(message: string, durationMs = 2400) {
+  toastUntil = performance.now() + durationMs;
+  el("toast").textContent = message;
+}
+let sharing = false;
+async function shareChallenge() {
+  if (sharing) return;
+  sharing = true;
+  try {
+    const shareScore = Math.max(1, peakScore);
+    const shareName = profile.name || input.value.trim() || "Player";
+    const url = buildChallengeUrl(location.href, {
+      score: shareScore,
+      by: shareName,
+      skin: profile.skin,
+    });
+    const text = `Can you beat my score of ${shareScore.toLocaleString()} in PAM.IO?`;
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: "PAM.IO Challenge",
+          text,
+          url,
+        });
+        return;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+      }
+    }
+    if (typeof navigator.clipboard?.writeText === "function") {
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Challenge link copied!");
+        return;
+      } catch {}
+    }
+    showToast("Could not copy link automatically");
+  } finally {
+    sharing = false;
+  }
+}
 function finish() {
   playing = false;
   profile.recentDifficulty = world.difficulty.nextRound(
@@ -125,6 +167,9 @@ function finish() {
   el("result-title").textContent =
     peakScore > oldBest ? "New best!" : "Game over";
   el("death-cause").textContent = world.deathCause;
+  const beaten = Boolean(activeChallenge && peakScore > activeChallenge.score);
+  const resultChallenge = el("result-challenge");
+  resultChallenge.classList.toggle("beaten", beaten);
   el("stats").replaceChildren();
   for (const values of [
     ["Score", peakScore, profile.best],
@@ -140,8 +185,14 @@ function finish() {
     el("stats").append(tr);
   }
   screen("results");
+  if (activeChallenge) {
+    resultChallenge.textContent = formatChallengeBanner(activeChallenge, beaten);
+  }
 }
 el("play").onclick = el("again").onclick = start;
+el("share").onclick = () => {
+  void shareChallenge();
+};
 input.onkeydown = (e) => {
   if (e.key === "Enter") start();
 };
@@ -156,6 +207,8 @@ arena.onpointermove = (e) => {
 arena.onpointerdown = (e) => {
   if (e.button === 0 && e.pointerType === "mouse") holding = true;
 };
+window.addEventListener("pointerdown", resumeAudio, { passive: true });
+window.addEventListener("touchend", resumeAudio, { passive: true });
 let boostId = -1;
 window.addEventListener("pointerup", release);
 window.addEventListener("pointercancel", release);
@@ -339,8 +392,7 @@ function frame(now: number) {
   }
   if (profile.unlocked > unlocked) {
     unlocked = profile.unlocked;
-    toastUntil = now + 2400;
-    el("toast").textContent = "Skin unlocked!";
+    showToast("Skin unlocked!");
   }
   if (toastUntil && now > toastUntil) {
     el("toast").textContent = "";

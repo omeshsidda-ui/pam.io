@@ -26,11 +26,18 @@ function boostSound(audio: AudioContext) {
   source.connect(filter).connect(volume).connect(audio.destination);
   source.start(t);
 }
-export function sound(type: "eat" | "boost" | "kill" | "boss" | "play") {
+export function resumeAudio() {
   if (profile.mute) return;
   try {
     ctx ??= new AudioContext();
-    if (ctx.state === "suspended") void ctx.resume();
+    if (ctx.state === "suspended") void Promise.resolve(ctx.resume()).catch(() => {});
+  } catch {}
+}
+export function sound(type: "eat" | "boost" | "kill" | "boss" | "play") {
+  if (profile.mute) return;
+  try {
+    resumeAudio();
+    if (!ctx) return;
     if (type === "boost") {
       boostSound(ctx);
       return;

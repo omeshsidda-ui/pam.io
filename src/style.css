@@ -1,17 +1,3 @@
-@font-face {
-  font-family: "Arena Wordmark";
-  src: url("/fonts/wordmark.ttf") format("truetype");
-  font-weight: 900;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: Rubik;
-  src: url("/fonts/rubik-latin.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-}
 :root {
   font-family: Rubik, Arial, sans-serif;
   font-synthesis: none;
@@ -65,10 +51,17 @@
 body {
   margin: 0;
   overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 button,
 input {
   font: inherit;
+}
+input {
+  -webkit-user-select: text;
+  user-select: text;
 }
 button {
   cursor: pointer;
@@ -133,6 +126,7 @@ body[data-screen="game"] {
 }
 .screen button,
 .screen input,
+.screen a,
 .screen .glass,
 #cards {
   pointer-events: auto;
@@ -351,10 +345,34 @@ kbd {
   right: var(--pad);
   bottom: var(--pad);
 }
+.attribution {
+  position: absolute;
+  left: max(var(--pad), env(safe-area-inset-left));
+  bottom: max(var(--pad), env(safe-area-inset-bottom));
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  box-shadow: 0 2px 0 var(--shade);
+  white-space: nowrap;
+}
+.attribution:hover {
+  color: var(--ink);
+  border-color: var(--muted);
+}
+.attribution:focus-visible {
+  outline: 3px solid var(--accent-ink);
+  outline-offset: 3px;
+}
 .overlay {
   background: var(--veil);
   backdrop-filter: blur(5px);
   pointer-events: auto;
+  z-index: 2;
 }
 .centered {
   place-items: center;
@@ -390,6 +408,7 @@ legend {
 }
 .choices button,
 .actions .back,
+#share,
 #audio-option {
   background: var(--well);
   border: 1px solid var(--edge);
@@ -401,6 +420,41 @@ legend {
 .choices button,
 .actions button {
   flex: 1;
+}
+.actions {
+  flex-wrap: wrap;
+}
+.actions button {
+  padding: 10px 12px;
+  font-size: 13px;
+  min-height: 44px;
+  white-space: nowrap;
+}
+#share {
+  flex: 1.3;
+  color: var(--ink);
+}
+.challenge-banner {
+  margin: 0 0 12px;
+  padding: 8px 14px;
+  border-radius: 11px;
+  background: var(--paper);
+  border: 1.5px solid var(--accent-ink);
+  box-shadow: 0 2px 0 var(--shade);
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+#result-challenge {
+  margin: 10px 0 0;
+  background: var(--well);
+}
+.challenge-banner.beaten {
+  border-color: var(--charge);
+  color: var(--charge);
 }
 .choices [aria-pressed="true"],
 #categories [aria-pressed="true"] {
@@ -656,8 +710,27 @@ legend {
 }
 #toast {
   top: auto;
-  bottom: 15%;
-  font-size: 16px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  max-width: min(90vw, 420px);
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  box-shadow:
+    0 3px 0 var(--shade),
+    0 10px 24px var(--shade);
+  color: var(--ink);
+  font-size: 14px;
+  z-index: 10;
+}
+body[data-screen="home"] #toast {
+  bottom: calc(var(--pad) + 48px);
+}
+#toast:empty {
+  display: none;
 }
 #stick,
 #boost {
@@ -785,9 +858,18 @@ td:last-child {
     overflow: auto;
   }
 }
+@media (max-width: 720px) {
+  .tips {
+    display: none;
+  }
+}
 @media (max-height: 540px) {
   :root {
     --pad: 12px;
+  }
+  .attribution {
+    font-size: 11px;
+    padding: 6px 9px;
   }
   .home-stack {
     width: 280px;
@@ -819,11 +901,26 @@ td:last-child {
     height: 42px;
   }
   .panel {
-    padding: 17px 22px;
+    padding: 16px 20px;
   }
   .panel h2,
   h2 {
     font-size: 25px;
+  }
+  table {
+    margin: 10px 0 14px;
+  }
+  th,
+  td {
+    padding: 7px 0;
+  }
+  .challenge-banner {
+    margin-bottom: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  #result-challenge {
+    margin-top: 8px;
   }
   fieldset {
     margin: 10px 0;
@@ -989,7 +1086,9 @@ kbd {
 @media (hover: hover) {
   .round:hover,
   .edit:hover,
-  .choices button:hover {
+  .choices button:hover,
+  .actions .back:hover,
+  #share:hover {
     border-color: var(--muted);
     filter: none;
   }
