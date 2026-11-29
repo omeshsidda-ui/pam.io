@@ -4,7 +4,7 @@ import { STEP, CHARGE_SECONDS, BASIC_SKIN_COUNT, skins } from "./config";
 import { draw } from "./render/renderer";
 import { profile, save, progress } from "./storage";
 import { sound, resumeAudio } from "./audio/sfx";
-import { buildChallengeUrl } from "./challenge";
+import { buildChallengeUrl, formatChallengeBanner } from "./challenge";
 import { el, screen, animateMenu, activeChallenge } from "./ui";
 const input = el("nickname") as HTMLInputElement;
 input.value = profile.name;
@@ -116,31 +116,42 @@ function showToast(message: string, durationMs = 2400) {
   toastUntil = performance.now() + durationMs;
   el("toast").textContent = message;
 }
+let sharing = false;
 async function shareChallenge() {
-  const shareScore = Math.max(1, peakScore);
-  const shareName = profile.name || input.value.trim() || "Player";
-  const url = buildChallengeUrl(location.href, {
-    score: shareScore,
-    by: shareName,
-    skin: profile.skin,
-  });
-  const text = `Can you beat my score of ${shareScore.toLocaleString()} in PAM.IO?`;
-  if (typeof navigator.share === "function") {
-    try {
-      await navigator.share({
-        title: "PAM.IO Challenge",
-        text,
-        url,
-      });
-      return;
-    } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") return;
-    }
-  }
+  if (sharing) return;
+  sharing = true;
   try {
-    await navigator.clipboard?.writeText(url);
-  } catch {}
-  showToast("Challenge link copied!");
+    const shareScore = Math.max(1, peakScore);
+    const shareName = profile.name || input.value.trim() || "Player";
+    const url = buildChallengeUrl(location.href, {
+      score: shareScore,
+      by: shareName,
+      skin: profile.skin,
+    });
+    const text = `Can you beat my score of ${shareScore.toLocaleString()} in PAM.IO?`;
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: "PAM.IO Challenge",
+          text,
+          url,
+        });
+        return;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+      }
+    }
+    if (typeof navigator.clipboard?.writeText === "function") {
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Challenge link copied!");
+        return;
+      } catch {}
+    }
+    showToast("Could not copy link automatically");
+  } finally {
+    sharing = false;
+  }
 }
 function finish() {
   playing = false;
@@ -156,10 +167,9 @@ function finish() {
   el("result-title").textContent =
     peakScore > oldBest ? "New best!" : "Game over";
   el("death-cause").textContent = world.deathCause;
-  el("result-challenge").classList.toggle(
-    "beaten",
-    Boolean(activeChallenge && peakScore > activeChallenge.score),
-  );
+  const beaten = Boolean(activeChallenge && peakScore > activeChallenge.score);
+  const resultChallenge = el("result-challenge");
+  resultChallenge.classList.toggle("beaten", beaten);
   el("stats").replaceChildren();
   for (const values of [
     ["Score", peakScore, profile.best],
@@ -175,6 +185,9 @@ function finish() {
     el("stats").append(tr);
   }
   screen("results");
+  if (activeChallenge) {
+    resultChallenge.textContent = formatChallengeBanner(activeChallenge, beaten);
+  }
 }
 el("play").onclick = el("again").onclick = start;
 el("share").onclick = () => {

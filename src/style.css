@@ -1,17 +1,3 @@
-@font-face {
-  font-family: "Arena Wordmark";
-  src: url("../fonts/wordmark.ttf") format("truetype");
-  font-weight: 900;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: Rubik;
-  src: url("../fonts/rubik-latin.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-}
 :root {
   font-family: Rubik, Arial, sans-serif;
   font-synthesis: none;
@@ -724,7 +710,7 @@ legend {
 }
 #toast {
   top: auto;
-  bottom: clamp(16px, 4dvh, 40px);
+  bottom: max(12px, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   width: auto;
@@ -739,6 +725,9 @@ legend {
   color: var(--ink);
   font-size: 14px;
   z-index: 10;
+}
+body[data-screen="home"] #toast {
+  bottom: calc(var(--pad) + 48px);
 }
 #toast:empty {
   display: none;
@@ -867,6 +856,11 @@ td:last-child {
   .board {
     max-height: 60dvh;
     overflow: auto;
+  }
+}
+@media (max-width: 720px) {
+  .tips {
+    display: none;
   }
 }
 @media (max-height: 540px) {

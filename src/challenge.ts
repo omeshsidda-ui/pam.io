@@ -21,8 +21,8 @@ function sanitizeChallenger(raw: string | null | undefined): string {
 }
 
 function clampSkin(raw: number, maxSkins: number): number {
+  if (!Number.isFinite(raw) || !Number.isFinite(maxSkins)) return 0;
   const maxIndex = Math.max(0, Math.floor(maxSkins) - 1);
-  if (!Number.isFinite(raw)) return 0;
   return Math.max(0, Math.min(maxIndex, Math.floor(raw)));
 }
 
@@ -70,6 +70,11 @@ export function buildChallengeUrl(
   return url.toString();
 }
 
-export function formatChallengeBanner(target: ChallengeTarget): string {
-  return `Beat ${target.by}'s ${target.score.toLocaleString()}!`;
+export function formatChallengeBanner(
+  target: ChallengeTarget,
+  beaten = false,
+): string {
+  return beaten
+    ? `Beat ${target.by}'s ${target.score.toLocaleString()} — Beaten!`
+    : `Beat ${target.by}'s ${target.score.toLocaleString()}!`;
 }

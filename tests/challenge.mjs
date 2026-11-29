@@ -110,10 +110,23 @@ test("buildChallengeUrl builds clean URL preserving subpath and round-trips thro
   });
 });
 
+test("parseChallenge handles maxSkins = NaN by defaulting skin to 0", () => {
+  const { parseChallenge } = mod;
+  assert.deepEqual(parseChallenge("?challenge=420&by=Omesh&skin=5", Number.NaN), {
+    score: 420,
+    by: "Omesh",
+    skin: 0,
+  });
+});
+
 test("formatChallengeBanner formats challenger name and localized score", () => {
   const { formatChallengeBanner } = mod;
   assert.equal(
     formatChallengeBanner({ score: 2450, by: "Omesh", skin: 5 }),
     `Beat Omesh's ${(2450).toLocaleString()}!`,
+  );
+  assert.equal(
+    formatChallengeBanner({ score: 2450, by: "Omesh", skin: 5 }, true),
+    `Beat Omesh's ${(2450).toLocaleString()} — Beaten!`,
   );
 });

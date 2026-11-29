@@ -2,19 +2,36 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 
+function readFlagValue(argv, index, flag) {
+  const value = argv[index + 1];
+  if (value === undefined || value === "" || value.startsWith("--")) {
+    throw new Error(`Missing value for ${flag}`);
+  }
+  return value;
+}
+
 function parseArgs(argv) {
   let outDir = "";
   let distDir = path.resolve("dist");
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--out") {
-      outDir = argv[++i] ?? "";
+      outDir = readFlagValue(argv, i, "--out");
+      i++;
     } else if (arg.startsWith("--out=")) {
       outDir = arg.slice("--out=".length);
+      if (!outDir || outDir.startsWith("--")) {
+        throw new Error("Missing value for --out=");
+      }
     } else if (arg === "--dist") {
-      distDir = path.resolve(argv[++i] ?? "dist");
+      distDir = path.resolve(readFlagValue(argv, i, "--dist"));
+      i++;
     } else if (arg.startsWith("--dist=")) {
-      distDir = path.resolve(arg.slice("--dist=".length));
+      const val = arg.slice("--dist=".length);
+      if (!val || val.startsWith("--")) {
+        throw new Error("Missing value for --dist=");
+      }
+      distDir = path.resolve(val);
     }
   }
   if (!outDir) {
@@ -61,18 +78,15 @@ function collectFiles(rootDir, currentDir = rootDir, list = []) {
 }
 
 function validateDist(distDir, files) {
-  if (!fs.existsSync(distDir)) {
-    throw new Error(`dist directory not found: ${distDir}`);
-  }
   if (!files.some((f) => f.relPath === "index.html")) {
     throw new Error("dist/index.html is missing at root");
   }
-  if (files.length >= 1000) {
-    throw new Error(`Too many files in dist (${files.length} >= 1000)`);
+  if (files.length > 1000) {
+    throw new Error(`Too many files in dist (${files.length} > 1000)`);
   }
   const totalBytes = files.reduce((sum, f) => sum + f.data.length, 0);
   const maxBytes = 20 * 1024 * 1024;
-  if (totalBytes >= maxBytes) {
+  if (totalBytes > maxBytes) {
     throw new Error(
       `Total dist size ${(totalBytes / (1024 * 1024)).toFixed(2)} MB exceeds 20 MB limit`,
     );
@@ -95,7 +109,7 @@ function validateDist(distDir, files) {
           `Leading-slash CSS url() found in dist/index.html: ${badCssUrl.join(", ")}`,
         );
       }
-    } else if (file.relPath.startsWith("assets/") && file.relPath.endsWith(".css")) {
+    } else if (file.relPath.endsWith(".css")) {
       const css = file.data.toString("utf8");
       const badUrl = css.match(/url\(\s*['"]?\/(?!\/)[^)]+\)/gi);
       if (badUrl) {
@@ -103,9 +117,11 @@ function validateDist(distDir, files) {
           `Leading-slash URL found in dist/${file.relPath}: ${badUrl.join(", ")}`,
         );
       }
-    } else if (file.relPath.startsWith("assets/") && file.relPath.endsWith(".js")) {
+    } else if (file.relPath.endsWith(".js")) {
       const js = file.data.toString("utf8");
-      const badAssetRef = js.match(/["']\/(?:assets|fonts)\/[^"']*["']/g);
+      const badAssetRef = js.match(
+        /[`'"]\/(?:assets\/|fonts\/|favicon\.png|social-preview\.png)[^`'"]*[`'"]/g,
+      );
       if (badAssetRef) {
         throw new Error(
           `Leading-slash asset/font reference found in dist/${file.relPath}: ${badAssetRef.join(", ")}`,
@@ -197,6 +213,14 @@ function buildZipBuffer(files) {
 
 function main() {
   const { outDir, distDir } = parseArgs(process.argv.slice(2));
+  if (!fs.existsSync(distDir) || !fs.statSync(distDir).isDirectory()) {
+    throw new Error(`dist directory not found: ${distDir}`);
+  }
+  const relOut = path.relative(distDir, outDir);
+  if (relOut === "" || (!relOut.startsWith("..") && !path.isAbsolute(relOut))) {
+    throw new Error(`--out directory (${outDir}) must not be inside dist (${distDir})`);
+  }
+
   const files = collectFiles(distDir);
   const totalBytes = validateDist(distDir, files);
   const zipBuffer = buildZipBuffer(files);
