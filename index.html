@@ -9,6 +9,25 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#ede8db" />
     <title>PAM.IO · Snake Arena</title>
+    <meta
+      name="description"
+      content="Boss-hunt HTML5 Canvas snake arena — collect orbs, outmaneuver rival bots, summon and defeat King Cobra."
+    />
+    <meta property="og:title" content="PAM.IO · Snake Arena" />
+    <meta
+      property="og:description"
+      content="Boss-hunt HTML5 Canvas snake arena — collect orbs, outmaneuver rival bots, summon and defeat King Cobra."
+    />
+    <meta property="og:image" content="./social-preview.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PAM.IO · Snake Arena" />
+    <meta
+      name="twitter:description"
+      content="Boss-hunt HTML5 Canvas snake arena — collect orbs, outmaneuver rival bots, summon and defeat King Cobra."
+    />
+    <meta name="twitter:image" content="./social-preview.png" />
+    <link rel="icon" type="image/png" href="./favicon.png" />
   </head>
   <body data-screen="home">
     <canvas id="arena" aria-label="Snake arena"></canvas>
@@ -35,6 +54,7 @@
       </div>
       <div class="home-stack">
         <h1>PAM<span>.IO</span></h1>
+        <div id="home-challenge" class="challenge-banner" hidden></div>
         <div class="home-card glass">
           <div class="outfit">
             <canvas id="outfit" width="300" height="110"></canvas>
@@ -64,6 +84,13 @@
         <span><kbd>Mouse / WASD</kbd> Steer</span
         ><span><kbd>Click / Space</kbd> Boost</span>
       </div>
+      <a
+        class="attribution"
+        href="https://omeshsidda.me/projects/pam-io"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Built by Omesh Sidda</a
+      >
       <div class="utilities">
         <button class="round" id="theme-switch"></button
         ><button class="round" id="mute" aria-label="Toggle sound"></button>
@@ -140,6 +167,7 @@
       <div class="panel glass">
         <h2 id="result-title">Game over</h2>
         <p id="death-cause"></p>
+        <div id="result-challenge" class="challenge-banner" hidden></div>
         <table>
           <thead>
             <tr>
@@ -152,6 +180,7 @@
         </table>
         <div class="actions">
           <button class="back">HOME</button
+          ><button id="share">Challenge / Share</button
           ><button id="again" class="primary">PLAY AGAIN</button>
         </div>
       </div>
@@ -161,6 +190,6 @@
       <h2>Rotate your phone<br />to play in landscape</h2>
     </div>
     <div id="toast" role="status"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

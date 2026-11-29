@@ -2,7 +2,9 @@ import { resolvedTheme, setAppearance } from "./theme";
 import { BASIC_SKIN_COUNT, SKIN_CATEGORIES, skins } from "./config";
 import { profile, save } from "./storage";
 import { preview, face } from "./render/spriteCache";
+import { parseChallenge, formatChallengeBanner } from "./challenge";
 export const el = (id: string) => document.getElementById(id)!;
+export const activeChallenge = parseChallenge(location.search, skins.length);
 const paths: Record<string, string> = {
   forward: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
   light:
@@ -37,6 +39,14 @@ export function screen(name: string) {
   document.body.dataset.screen = name;
   el("best").textContent = profile.best.toLocaleString();
   el("equipped").textContent = skins[profile.skin].name;
+  const bannerText = activeChallenge
+    ? formatChallengeBanner(activeChallenge)
+    : "";
+  for (const id of ["home-challenge", "result-challenge"]) {
+    const node = el(id);
+    node.hidden = !activeChallenge;
+    node.textContent = bannerText;
+  }
 }
 const groups: Record<string, number[]> = {
   All: skins.map((_, i) => i),
